@@ -1,4 +1,93 @@
 {
+  "name": "cursor-vscode-utils",
+  "displayName": "Cursor macOS Utilities",
+  "publisher": "your-publisher-id",
+  "version": "0.0.1",
+  "description": "macOS-only utils: Open in Finder, Open Dedicated Terminal (VS Code or Terminal.app), with auto-copy path",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "os": [
+    "darwin"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:cursorUtils.openInFinder",
+    "onCommand:cursorUtils.openDedicatedTerminal",
+    "onView:explorer",
+    "*"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "cursorUtils.openInFinder",
+        "title": "Open in Finder (copy path)",
+        "category": "Cursor Utils"
+      },
+      {
+        "command": "cursorUtils.openDedicatedTerminal",
+        "title": "Open Dedicated Terminal (copy path)",
+        "category": "Cursor Utils"
+      },
+      {
+        "command": "cursorUtils.openNativeTerminal",
+        "title": "Open Terminal.app (copy path)",
+        "category": "Cursor Utils"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "cursorUtils.openInFinder",
+          "group": "navigation@2",
+          "when": "resourceScheme == file && isMac"
+        },
+        {
+          "command": "cursorUtils.openDedicatedTerminal",
+          "group": "navigation@3",
+          "when": "resourceScheme == file && isMac"
+        },
+        {
+          "command": "cursorUtils.openNativeTerminal",
+          "group": "navigation@4",
+          "when": "resourceScheme == file && isMac"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cursorUtils.openInFinder",
+          "when": "isMac"
+        },
+        {
+          "command": "cursorUtils.openDedicatedTerminal",
+          "when": "isMac"
+        },
+        {
+          "command": "cursorUtils.openNativeTerminal",
+          "when": "isMac"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.7",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.4",
+    "vsce": "^2.15.0"
+  }
+}
+
+{
   "name": "explorer-tools",
   "displayName": "Explorer Tools",
   "description": "Add powerful context menu actions to VS Code Explorer: Open in file manager, dedicated terminal, and new window",

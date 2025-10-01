@@ -1,3 +1,16 @@
+node_modules
+out/test
+src
+.github
+.gitignore
+scripts
+tsconfig.json
+CHANGELOG.md
+README.md
+.eslintrc.*
+.prettierrc*
+**/*.map
+
 # Files to exclude from the extension package
 
 # Source files

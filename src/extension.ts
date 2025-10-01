@@ -1,3 +1,96 @@
+import * as vscode from 'vscode';
+import * as cp from 'child_process';
+import * as path from 'path';
+
+function isMacOS(): boolean {
+    return process.platform === 'darwin';
+}
+
+async function copyToClipboard(text: string): Promise<void> {
+    await vscode.env.clipboard.writeText(text);
+}
+
+function revealInFinder(targetPath: string): void {
+    const command = `open -R ${JSON.stringify(targetPath)}`;
+    cp.exec(command);
+}
+
+function openVsCodeIntegratedTerminal(cwd: string): void {
+    const terminal = vscode.window.createTerminal({ name: 'Dedicated', cwd });
+    terminal.show();
+}
+
+function openMacNativeTerminal(cwd: string): void {
+    // Launch Terminal.app and cd into the directory
+    // Using AppleScript for reliable behavior
+    const script = `osascript -e 'tell application "Terminal" to activate' -e 'tell application "Terminal" to do script "cd ${escapeForShell(cwd)}"'`;
+    cp.exec(script);
+}
+
+function escapeForShell(p: string): string {
+    return p.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function getFsPathFromContext(uri?: vscode.Uri): string | undefined {
+    if (uri && uri.scheme === 'file') {
+        return uri.fsPath;
+    }
+    const active = vscode.window.activeTextEditor?.document.uri;
+    if (active && active.scheme === 'file') {
+        return active.fsPath;
+    }
+    return undefined;
+}
+
+export function activate(context: vscode.ExtensionContext) {
+    if (!isMacOS()) {
+        vscode.window.showWarningMessage('Cursor macOS Utilities is only available on macOS.');
+        return;
+    }
+
+    const openInFinderCmd = vscode.commands.registerCommand('cursorUtils.openInFinder', async (uri?: vscode.Uri) => {
+        const targetPath = getFsPathFromContext(uri);
+        if (!targetPath) {
+            vscode.window.showInformationMessage('No file or folder selected.');
+            return;
+        }
+        await copyToClipboard(targetPath);
+        revealInFinder(targetPath);
+    });
+
+    const openDedicatedTerminalCmd = vscode.commands.registerCommand('cursorUtils.openDedicatedTerminal', async (uri?: vscode.Uri) => {
+        const targetPath = getFsPathFromContext(uri);
+        if (!targetPath) {
+            vscode.window.showInformationMessage('No file or folder selected.');
+            return;
+        }
+        await copyToClipboard(targetPath);
+
+        // Clarified behavior:
+        // - From VS Code Explorer: open integrated terminal
+        // - From Finder: open native Terminal.app
+        // Within VS Code, we cannot detect Finder invocation directly; provide both commands via separate entry-points if needed.
+        // Here we default to VS Code integrated terminal when invoked inside VS Code.
+        const cwd = path.extname(targetPath) ? path.dirname(targetPath) : targetPath;
+        openVsCodeIntegratedTerminal(cwd);
+    });
+
+    const openNativeTerminalCmd = vscode.commands.registerCommand('cursorUtils.openNativeTerminal', async (uri?: vscode.Uri) => {
+        const targetPath = getFsPathFromContext(uri);
+        if (!targetPath) {
+            vscode.window.showInformationMessage('No file or folder selected.');
+            return;
+        }
+        await copyToClipboard(targetPath);
+        const cwd = path.extname(targetPath) ? path.dirname(targetPath) : targetPath;
+        openMacNativeTerminal(cwd);
+    });
+
+    context.subscriptions.push(openInFinderCmd, openDedicatedTerminalCmd, openNativeTerminalCmd);
+}
+
+export function deactivate() {}
+
 /**
  * Explorer Tools Extension for VS Code
  * 
