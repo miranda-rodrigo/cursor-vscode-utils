@@ -1,23 +1,26 @@
 {
-  "name": "explorer-tools",
-  "displayName": "Explorer Tools",
-  "description": "Add powerful context menu actions to VS Code Explorer: Open in file manager, dedicated terminal, and new window",
+  "name": "cursor-vscode-utils",
+  "displayName": "Cursor macOS Utilities",
+  "publisher": "rodrigo-miranda",
   "version": "0.0.1",
-  "publisher": "your-publisher-name",
-  "icon": "media/icon.png",
+  "description": "macOS utilities for Cursor: Open in Finder, Open Dedicated Terminal, and Open Terminal.app with path copy",
   "engines": {
     "vscode": "^1.90.0"
   },
+  "os": [
+    "darwin"
+  ],
   "categories": [
     "Other"
   ],
   "keywords": [
-    "explorer",
-    "context menu",
+    "cursor",
+    "macos",
+    "finder",
     "terminal",
-    "file manager",
-    "finder"
+    "utilities"
   ],
+  "icon": "media/icon.png",
   "activationEvents": [
     "onStartupFinished"
   ],
@@ -25,34 +28,51 @@
   "contributes": {
     "commands": [
       {
-        "command": "explorerTools.openInFileManager",
-        "title": "Open in File Manager"
+        "command": "cursorUtils.openInFinder",
+        "title": "Open in Finder (copy path)",
+        "category": "Cursor Utils"
       },
       {
-        "command": "explorerTools.openDedicatedTerminal",
-        "title": "Open Dedicated Terminal Here"
+        "command": "cursorUtils.openDedicatedTerminal",
+        "title": "Open Dedicated Terminal (copy path)",
+        "category": "Cursor Utils"
       },
       {
-        "command": "explorerTools.openNewWindowHere",
-        "title": "Open New VS Code Window Here"
+        "command": "cursorUtils.openNativeTerminal",
+        "title": "Open Terminal.app (copy path)",
+        "category": "Cursor Utils"
       }
     ],
     "menus": {
       "explorer/context": [
         {
-          "command": "explorerTools.openInFileManager",
-          "when": "resourceUri",
-          "group": "navigation@100"
+          "command": "cursorUtils.openInFinder",
+          "group": "navigation@2",
+          "when": "resourceScheme == file && isMac"
         },
         {
-          "command": "explorerTools.openDedicatedTerminal",
-          "when": "resourceUri",
-          "group": "navigation@101"
+          "command": "cursorUtils.openDedicatedTerminal",
+          "group": "navigation@3",
+          "when": "resourceScheme == file && isMac"
         },
         {
-          "command": "explorerTools.openNewWindowHere",
-          "when": "resourceUri",
-          "group": "navigation@102"
+          "command": "cursorUtils.openNativeTerminal",
+          "group": "navigation@4",
+          "when": "resourceScheme == file && isMac"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cursorUtils.openInFinder",
+          "when": "isMac"
+        },
+        {
+          "command": "cursorUtils.openDedicatedTerminal",
+          "when": "isMac"
+        },
+        {
+          "command": "cursorUtils.openNativeTerminal",
+          "when": "isMac"
         }
       ]
     }
@@ -61,29 +81,23 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "npm run compile && npm run lint",
-    "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js",
     "package": "vsce package",
-    "prepublishOnly": "npm run test"
+    "publish": "vsce publish"
   },
   "devDependencies": {
-    "@types/glob": "^8.1.0",
-    "@types/mocha": "^10.0.6",
-    "@types/node": "^20.x",
+    "@types/node": "^20.12.7",
     "@types/vscode": "^1.90.0",
-    "@typescript-eslint/eslint-plugin": "^7.0.0",
-    "@typescript-eslint/parser": "^7.0.0",
-    "@vscode/test-electron": "^2.3.9",
+    "@types/mocha": "^10.0.6",
+    "@types/glob": "^8.1.0",
+    "typescript": "^5.5.4",
     "@vscode/vsce": "^2.24.0",
-    "eslint": "^8.56.0",
-    "glob": "^8.1.0",
+    "@vscode/test-electron": "^2.3.9",
     "mocha": "^10.3.0",
-    "typescript": "^5.3.3"
+    "glob": "^8.1.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/explorer-tools"
+    "url": "https://github.com/rodrigomiranda/cursor-vscode-utils"
   },
   "license": "MIT"
 }

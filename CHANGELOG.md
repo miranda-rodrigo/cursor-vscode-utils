@@ -1,3 +1,10 @@
+## 0.0.1
+
+- Initial release: macOS-only utilities
+- Open in Finder with auto-copy path
+- Open Dedicated Terminal (VS Code integrated) with auto-copy path
+- Added Finder Quick Action script to open Terminal.app with auto-copy path
+
 # Changelog
 
 All notable changes to the "Explorer Tools" extension will be documented in this file.

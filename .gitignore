@@ -1,3 +1,8 @@
+node_modules/
+out/
+*.vsix
+.DS_Store
+
 # Build output
 out/
 dist/
@@ -14,19 +19,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-<<<<<<< Current (Your changes)
 # Hammerspoon temp
 *.log
 *.tmp
-=======
-# TypeScript
-*.tsbuildinfo
-
-# Test coverage
-coverage/
-.nyc_output/
-
-# Temporary files
-*.tmp
-*.temp
->>>>>>> Incoming (Background Agent changes)
