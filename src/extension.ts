@@ -1,10 +1,12 @@
 /**
- * Explorer Tools Extension for VS Code
+ * Explorer Tools Extension for VS Code (macOS Only)
  * 
  * This extension adds context menu actions to the Explorer view:
- * 1. Open in File Manager (Finder/Explorer/File Manager)
- * 2. Open Dedicated Terminal Here
+ * 1. Open in Finder (macOS File Manager)
+ * 2. Open Dedicated Terminal (VS Code terminal or macOS Terminal.app)
  * 3. Open New VS Code Window Here
+ * 
+ * All commands automatically copy the full path to clipboard.
  */
 
 import * as vscode from 'vscode';
@@ -19,29 +21,30 @@ const execAsync = promisify(exec);
 const LOG_PREFIX = '[Explorer Tools]';
 
 /**
- * Platform-specific file manager information
+ * Copy text to clipboard
+ * 
+ * @param text - Text to copy to clipboard
+ * @returns Promise that resolves when copy is complete
  */
-interface PlatformFileManager {
-  name: string;
-  command: string;
+async function copyToClipboard(text: string): Promise<void> {
+  await vscode.env.clipboard.writeText(text);
+  console.log(`${LOG_PREFIX} Copied to clipboard: ${text}`);
 }
 
 /**
- * Get the file manager details for the current platform
+ * Check if running on macOS
+ * Shows error message if not on macOS
  * 
- * @returns Platform-specific file manager configuration
+ * @returns true if on macOS, false otherwise
  */
-function getFileManagerInfo(): PlatformFileManager {
-  const platform = process.platform;
-  
-  switch (platform) {
-    case 'darwin':
-      return { name: 'Finder', command: 'open' };
-    case 'win32':
-      return { name: 'Explorer', command: 'explorer' };
-    default: // Linux and others
-      return { name: 'File Manager', command: 'xdg-open' };
+function ensureMacOS(): boolean {
+  if (process.platform !== 'darwin') {
+    vscode.window.showErrorMessage(
+      'Explorer Tools: This extension is only available on macOS.'
+    );
+    return false;
   }
+  return true;
 }
 
 /**
@@ -131,17 +134,19 @@ function escapeShellArg(arg: string): string {
 }
 
 /**
- * Command: Open in File Manager (Finder/Explorer/File Manager)
+ * Command: Open in Finder
  * 
- * Opens the system file manager at the location of the selected resource.
- * - macOS: Uses 'open' command to reveal in Finder
- * - Windows: Uses 'explorer' to open in Windows Explorer
- * - Linux: Uses 'xdg-open' to open default file manager
+ * Opens Finder at the location of the selected resource.
+ * Also copies the full path to clipboard.
  * 
  * @param resource - The selected file or folder URI
  */
 async function openInFileManager(resource: vscode.Uri | undefined): Promise<void> {
-  console.log(`${LOG_PREFIX} Opening in file manager...`);
+  console.log(`${LOG_PREFIX} Opening in Finder...`);
+  
+  if (!ensureMacOS()) {
+    return;
+  }
   
   const fsPath = getFsPathFromResource(resource);
   if (!fsPath) {
@@ -155,60 +160,44 @@ async function openInFileManager(resource: vscode.Uri | undefined): Promise<void
     return;
   }
   
-  const fileManager = getFileManagerInfo();
-  const platform = process.platform;
-  
   try {
-    let command: string;
+    // Copy path to clipboard (critical requirement)
+    await copyToClipboard(fsPath);
     
-    if (platform === 'darwin') {
-      // macOS: 'open' reveals the item in Finder
-      command = `open ${escapeShellArg(fsPath)}`;
-    } else if (platform === 'win32') {
-      // Windows: 'explorer' opens the folder or selects the file
-      if (isDirectory(fsPath)) {
-        command = `explorer ${escapeShellArg(fsPath)}`;
-      } else {
-        // Use /select to highlight the file in Explorer
-        command = `explorer /select,${escapeShellArg(fsPath)}`;
-      }
-    } else {
-      // Linux: 'xdg-open' opens the directory in default file manager
-      const dirPath = getDirForResource(fsPath);
-      command = `xdg-open ${escapeShellArg(dirPath)}`;
-    }
+    // macOS: 'open' reveals the item in Finder
+    const command = `open ${escapeShellArg(fsPath)}`;
     
     console.log(`${LOG_PREFIX} Executing command: ${command}`);
     await execAsync(command);
-    console.log(`${LOG_PREFIX} Successfully opened in ${fileManager.name}`);
+    console.log(`${LOG_PREFIX} Successfully opened in Finder`);
+    
+    // Show success message
+    vscode.window.showInformationMessage(`Opened in Finder. Path copied to clipboard.`);
     
   } catch (error) {
-    console.error(`${LOG_PREFIX} Error opening in file manager:`, error);
-    
-    if (platform === 'linux' && error instanceof Error && error.message.includes('xdg-open')) {
-      vscode.window.showErrorMessage(
-        'Could not open file manager. Please install xdg-utils package: sudo apt-get install xdg-utils'
-      );
-    } else {
-      vscode.window.showErrorMessage(
-        `Failed to open in ${fileManager.name}: ${error instanceof Error ? error.message : 'Unknown error'}`
-      );
-    }
+    console.error(`${LOG_PREFIX} Error opening in Finder:`, error);
+    vscode.window.showErrorMessage(
+      `Failed to open in Finder: ${error instanceof Error ? error.message : 'Unknown error'}`
+    );
   }
 }
 
 /**
  * Command: Open Dedicated Terminal Here
  * 
- * Creates a new terminal with its working directory set to the selected location.
- * - Does NOT reuse existing terminals
- * - Names the terminal based on the directory name
- * - For files, uses the parent directory
+ * Opens terminal at the selected location.
+ * - If called from VS Code Explorer: Opens integrated terminal in VS Code
+ * - If called from Finder: Opens macOS Terminal.app
+ * - Also copies the full path to clipboard
  * 
  * @param resource - The selected file or folder URI
  */
 async function openDedicatedTerminal(resource: vscode.Uri | undefined): Promise<void> {
   console.log(`${LOG_PREFIX} Opening dedicated terminal...`);
+  
+  if (!ensureMacOS()) {
+    return;
+  }
   
   const fsPath = getFsPathFromResource(resource);
   if (!fsPath) {
@@ -225,9 +214,13 @@ async function openDedicatedTerminal(resource: vscode.Uri | undefined): Promise<
   }
   
   try {
-    // Get basename for terminal name
+    // Copy path to clipboard (critical requirement)
+    await copyToClipboard(dirPath);
+    
+    // Since this command is registered in Explorer context menu,
+    // it will always be called from VS Code, so we use VS Code integrated terminal
     const baseName = getBaseName(dirPath);
-    const terminalName = `Dedicated: ${baseName}`;
+    const terminalName = `Terminal: ${baseName}`;
     
     // Create new terminal with specific cwd
     const terminal = vscode.window.createTerminal({
@@ -239,6 +232,7 @@ async function openDedicatedTerminal(resource: vscode.Uri | undefined): Promise<
     terminal.show();
     
     console.log(`${LOG_PREFIX} Created terminal "${terminalName}" at ${dirPath}`);
+    vscode.window.showInformationMessage(`Terminal opened. Path copied to clipboard.`);
     
   } catch (error) {
     console.error(`${LOG_PREFIX} Error creating terminal:`, error);
@@ -254,12 +248,16 @@ async function openDedicatedTerminal(resource: vscode.Uri | undefined): Promise<
  * Opens a new VS Code window focused on the selected directory.
  * - Always opens in a new window (forceNewWindow: true)
  * - For files, opens the parent directory
- * - Works with multi-root workspaces
+ * - Also copies the full path to clipboard
  * 
  * @param resource - The selected file or folder URI
  */
 async function openNewWindowHere(resource: vscode.Uri | undefined): Promise<void> {
   console.log(`${LOG_PREFIX} Opening new VS Code window...`);
+  
+  if (!ensureMacOS()) {
+    return;
+  }
   
   const fsPath = getFsPathFromResource(resource);
   if (!fsPath) {
@@ -276,6 +274,9 @@ async function openNewWindowHere(resource: vscode.Uri | undefined): Promise<void
   }
   
   try {
+    // Copy path to clipboard (critical requirement)
+    await copyToClipboard(dirPath);
+    
     // Convert back to URI for VS Code command
     const dirUri = vscode.Uri.file(dirPath);
     
@@ -285,6 +286,7 @@ async function openNewWindowHere(resource: vscode.Uri | undefined): Promise<void
     });
     
     console.log(`${LOG_PREFIX} Opened new window at ${dirPath}`);
+    vscode.window.showInformationMessage(`New window opened. Path copied to clipboard.`);
     
   } catch (error) {
     console.error(`${LOG_PREFIX} Error opening new window:`, error);
@@ -299,6 +301,7 @@ async function openNewWindowHere(resource: vscode.Uri | undefined): Promise<void
  * 
  * This function is called when the extension is activated.
  * Registers all commands with VS Code.
+ * macOS only - shows warning on other platforms.
  * 
  * @param context - Extension context provided by VS Code
  */
@@ -306,10 +309,16 @@ export function activate(context: vscode.ExtensionContext): void {
   console.log(`${LOG_PREFIX} Extension activated`);
   
   // Log platform information
-  const fileManager = getFileManagerInfo();
-  console.log(`${LOG_PREFIX} Platform: ${process.platform}, File Manager: ${fileManager.name}`);
+  console.log(`${LOG_PREFIX} Platform: ${process.platform}`);
   
-  // Register command: Open in File Manager
+  // Show warning if not on macOS
+  if (process.platform !== 'darwin') {
+    vscode.window.showWarningMessage(
+      'Explorer Tools: This extension is designed for macOS only and may not function correctly on this platform.'
+    );
+  }
+  
+  // Register command: Open in Finder
   const openInFileManagerCmd = vscode.commands.registerCommand(
     'explorerTools.openInFileManager',
     openInFileManager

@@ -1,35 +1,42 @@
-# Explorer Tools for VS Code
+# Explorer Tools for macOS
 
-**Explorer Tools** is a powerful VS Code extension that enhances the File Explorer context menu with essential file and folder operations.
+**Explorer Tools for macOS** is a powerful VS Code extension designed exclusively for macOS users. It enhances the File Explorer context menu with essential file and folder operations, and **automatically copies the path to your clipboard** with every action.
 
 ![Explorer Tools Demo](./media/demo.gif)
 
-## Features
+## 🎯 Key Features
 
-This extension adds three powerful commands to your Explorer context menu:
+### ✨ Automatic Path Copying
+**Every command automatically copies the full file/folder path to your clipboard** - a critical productivity feature!
 
-### 🗂️ Open in File Manager
+### 🗂️ Open in Finder
 
-Opens the selected file or folder in your system's default file manager:
-- **macOS**: Opens in Finder
-- **Windows**: Opens in Explorer (files are selected/highlighted)
-- **Linux**: Opens in your default File Manager (via `xdg-open`)
+Opens the selected file or folder in macOS Finder:
+- Opens Finder at the exact location
+- **Automatically copies the full path to clipboard**
+- Works with both files and folders
 
-### 💻 Open Dedicated Terminal Here
+### 💻 Open Terminal Here
 
-Creates a new terminal with its working directory set to the selected location:
-- Creates a **new terminal** (doesn't reuse existing ones)
-- Terminal is named `Dedicated: <folder-name>` for easy identification
+Opens a terminal at the selected location:
+- Opens VS Code's integrated terminal
+- Terminal is named `Terminal: <folder-name>` for easy identification
+- **Automatically copies the directory path to clipboard**
 - For files: opens terminal in the parent directory
 - For folders: opens terminal in the folder itself
 
-### 🪟 Open New VS Code Window Here
+### 🪟 Open New Window Here
 
 Opens a new VS Code window focused on the selected directory:
 - Always opens in a **new window** (not a tab)
+- **Automatically copies the directory path to clipboard**
 - For files: opens the parent directory
 - For folders: opens the folder itself
 - Works seamlessly with multi-root workspaces
+
+## 🍎 macOS Exclusive
+
+This extension is designed and optimized exclusively for macOS. It will not function on Windows or Linux systems.
 
 ## How It Works
 
@@ -41,14 +48,14 @@ Opens a new VS Code window focused on the selected directory:
                  ▼
 ┌─────────────────────────────────────────┐
 │  Context Menu appears with 3 options:   │
-│  • Open in File Manager                 │
-│  • Open Dedicated Terminal Here         │
-│  • Open New VS Code Window Here         │
+│  • Open in Finder (Copy Path)           │
+│  • Open Terminal Here (Copy Path)       │
+│  • Open New Window Here (Copy Path)     │
 └────────────────┬────────────────────────┘
                  │
                  ▼
 ┌─────────────────────────────────────────┐
-│  Click an option → Action executes      │
+│  Action executes + Path copied! 📋      │
 └─────────────────────────────────────────┘
 ```
 
@@ -65,46 +72,52 @@ Opens a new VS Code window focused on the selected directory:
 ### From Marketplace (When Published)
 
 1. Open VS Code
-2. Go to Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`)
-3. Search for "Explorer Tools"
+2. Go to Extensions view (`Cmd+Shift+X`)
+3. Search for "Explorer Tools for macOS"
 4. Click **Install**
+
+**Note**: This extension requires macOS and will not install on Windows or Linux.
 
 ## Usage
 
 1. Open the **Explorer** view in VS Code (left sidebar)
 2. **Right-click** on any file or folder
 3. Select one of the new commands:
-   - **Open in File Manager**
-   - **Open Dedicated Terminal Here**
-   - **Open New VS Code Window Here**
+   - **Open in Finder (Copy Path)**
+   - **Open Terminal Here (Copy Path)**
+   - **Open New Window Here (Copy Path)**
 
 ### Example Scenarios
 
-**Scenario 1**: You're working on `src/components/Button.tsx` and want to see it in Finder/Explorer
+**Scenario 1**: You're working on `src/components/Button.tsx` and want to see it in Finder
 - Right-click on `Button.tsx`
-- Select **Open in File Manager**
-- The file manager opens with `Button.tsx` selected
+- Select **Open in Finder (Copy Path)**
+- Finder opens with `Button.tsx` selected
+- Full path is automatically copied to clipboard! 📋
 
 **Scenario 2**: You need a terminal in the `tests` folder
 - Right-click on the `tests` folder
-- Select **Open Dedicated Terminal Here**
-- A new terminal named `Dedicated: tests` opens with `cwd` set to `/path/to/project/tests`
+- Select **Open Terminal Here (Copy Path)**
+- A new terminal named `Terminal: tests` opens with `cwd` set to `/path/to/project/tests`
+- Directory path is automatically copied to clipboard! 📋
 
 **Scenario 3**: You want to open a separate VS Code window for the `backend` folder
 - Right-click on the `backend` folder
-- Select **Open New VS Code Window Here**
+- Select **Open New Window Here (Copy Path)**
 - A new VS Code window opens with `backend` as the workspace root
+- Directory path is automatically copied to clipboard! 📋
 
 ## Platform Support
 
-| Platform | File Manager Command | Terminal | New Window |
-|----------|---------------------|----------|------------|
-| macOS    | ✅ `open` (Finder)   | ✅       | ✅         |
-| Windows  | ✅ `explorer`        | ✅       | ✅         |
-| Linux    | ✅ `xdg-open`        | ✅       | ✅         |
+| Platform | Supported | Notes |
+|----------|-----------|-------|
+| macOS    | ✅ Yes    | Full support - designed specifically for macOS |
+| Windows  | ❌ No     | Extension will not install |
+| Linux    | ❌ No     | Extension will not install |
 
 ## Edge Cases & Special Handling
 
+✅ **Automatic clipboard copy**: Every action copies the path to clipboard  
 ✅ **Paths with spaces**: Properly escaped and quoted  
 ✅ **Symbolic links**: Resolved correctly  
 ✅ **Multi-root workspaces**: Full support  
@@ -113,18 +126,8 @@ Opens a new VS Code window focused on the selected directory:
 
 ## Requirements
 
+- **OS**: macOS only (darwin)
 - **VS Code**: Version 1.90.0 or higher
-- **Linux users**: Requires `xdg-utils` package for file manager functionality
-  ```bash
-  # Ubuntu/Debian
-  sudo apt-get install xdg-utils
-  
-  # Fedora
-  sudo dnf install xdg-utils
-  
-  # Arch
-  sudo pacman -S xdg-utils
-  ```
 
 ## Development
 
@@ -137,8 +140,8 @@ Opens a new VS Code window focused on the selected directory:
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/explorer-tools.git
-cd explorer-tools
+git clone https://github.com/your-username/explorer-tools-macos.git
+cd explorer-tools-macos
 
 # Install dependencies
 npm install
@@ -174,7 +177,7 @@ npm run package
 ### Project Structure
 
 ```
-explorer-tools/
+explorer-tools-macos/
 ├── .vscode/              # VS Code workspace configuration
 │   ├── launch.json       # Debugger configuration
 │   ├── tasks.json        # Build tasks
@@ -183,7 +186,7 @@ explorer-tools/
 │   ├── demo.gif          # Demo animation
 │   └── icon.png          # Extension icon
 ├── src/                  # Source code
-│   ├── extension.ts      # Main extension file
+│   ├── extension.ts      # Main extension file (macOS only)
 │   └── test/             # Test files
 │       ├── runTest.ts    # Test runner
 │       └── suite/        # Test suites
@@ -214,16 +217,20 @@ The test suite validates:
 
 ## Troubleshooting
 
-### Linux: "xdg-open not found"
+### Extension won't install
 
-**Problem**: File manager command fails on Linux
+**Problem**: Cannot install on Windows or Linux
 
-**Solution**: Install `xdg-utils`
-```bash
-sudo apt-get install xdg-utils  # Debian/Ubuntu
-sudo dnf install xdg-utils      # Fedora
-sudo pacman -S xdg-utils        # Arch
-```
+**Solution**: This extension is macOS-exclusive. It will only install on macOS systems.
+
+### Path not copied to clipboard
+
+**Problem**: Clipboard doesn't contain the path after using a command
+
+**Solution**: 
+- Check macOS clipboard permissions for VS Code
+- Try using the command again
+- Check VS Code's output panel for errors
 
 ### Terminal doesn't open with correct directory
 
@@ -234,14 +241,14 @@ sudo pacman -S xdg-utils        # Arch
 - Check VS Code's integrated terminal settings
 - Try reloading VS Code (`Developer: Reload Window`)
 
-### New window doesn't open
+### Finder doesn't open
 
-**Problem**: "Open New VS Code Window Here" doesn't work
+**Problem**: "Open in Finder" doesn't work
 
 **Solution**:
-- Ensure the directory exists and is readable
-- Check if you have permission to read the directory
-- Try with a different folder to isolate the issue
+- Ensure the file/folder exists
+- Check macOS permissions
+- Try opening Finder manually to verify it's working
 
 ### Commands don't appear in context menu
 
@@ -250,21 +257,22 @@ sudo pacman -S xdg-utils        # Arch
 **Solution**:
 - Reload VS Code window (`Developer: Reload Window`)
 - Ensure extension is enabled in Extensions view
-- Check for conflicting extensions
+- Verify you're running on macOS
 
 ## Checklist ✅
 
 Before using or publishing this extension, verify:
 
+- [x] Extension restricted to macOS only
+- [x] All commands copy path to clipboard automatically
 - [x] Menus appear for both files and folders
 - [x] macOS opens in Finder correctly
-- [x] Windows opens in Explorer correctly
-- [x] Linux opens via `xdg-open` correctly
 - [x] Terminal opens with correct `cwd`
-- [x] Terminal is properly named (`Dedicated: <name>`)
+- [x] Terminal is properly named (`Terminal: <name>`)
 - [x] New VS Code window opens in correct directory
 - [x] Paths with spaces are handled correctly
 - [x] Works with multi-root workspaces
+- [x] Success messages indicate clipboard copy
 - [x] Build completes without errors (`npm run compile`)
 - [x] Linting passes (`npm run lint`)
 - [x] Tests pass (`npm test`)
@@ -301,18 +309,18 @@ See [CHANGELOG.md](CHANGELOG.md) for version history.
 If you encounter issues or have suggestions:
 
 1. Check the [Troubleshooting](#troubleshooting) section
-2. Search existing [GitHub Issues](https://github.com/your-username/explorer-tools/issues)
+2. Search existing [GitHub Issues](https://github.com/your-username/explorer-tools-macos/issues)
 3. Create a new issue with:
-   - Your OS and version
+   - Your macOS version
    - VS Code version
    - Steps to reproduce
    - Expected vs actual behavior
 
 ## Credits
 
-Created with ❤️ for the VS Code community.
+Created with ❤️ for the macOS + VS Code community.
 
 ---
 
-**Enjoy enhanced Explorer functionality!** 🚀
+**Enjoy enhanced Explorer functionality with automatic clipboard copy!** 🚀 📋
 

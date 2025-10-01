@@ -1,8 +1,8 @@
 {
-  "name": "explorer-tools",
-  "displayName": "Explorer Tools",
-  "description": "Add powerful context menu actions to VS Code Explorer: Open in file manager, dedicated terminal, and new window",
-  "version": "0.0.1",
+  "name": "explorer-tools-macos",
+  "displayName": "Explorer Tools for macOS",
+  "description": "macOS-exclusive VS Code extension: Open in Finder, terminal, or new window. All actions automatically copy the path to clipboard.",
+  "version": "1.0.0",
   "publisher": "your-publisher-name",
   "icon": "media/icon.png",
   "engines": {
@@ -15,8 +15,14 @@
     "explorer",
     "context menu",
     "terminal",
-    "file manager",
-    "finder"
+    "finder",
+    "macos",
+    "clipboard",
+    "path",
+    "file manager"
+  ],
+  "os": [
+    "darwin"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -26,15 +32,15 @@
     "commands": [
       {
         "command": "explorerTools.openInFileManager",
-        "title": "Open in File Manager"
+        "title": "Open in Finder (Copy Path)"
       },
       {
         "command": "explorerTools.openDedicatedTerminal",
-        "title": "Open Dedicated Terminal Here"
+        "title": "Open Terminal Here (Copy Path)"
       },
       {
         "command": "explorerTools.openNewWindowHere",
-        "title": "Open New VS Code Window Here"
+        "title": "Open New Window Here (Copy Path)"
       }
     ],
     "menus": {
@@ -83,8 +89,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/explorer-tools"
+    "url": "https://github.com/your-username/explorer-tools-macos"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "qna": "marketplace",
+  "bugs": {
+    "url": "https://github.com/your-username/explorer-tools-macos/issues"
+  },
+  "homepage": "https://github.com/your-username/explorer-tools-macos#readme"
 }
 
