@@ -90,7 +90,7 @@
     "@types/mocha": "^10.0.6",
     "@types/glob": "^8.1.0",
     "typescript": "^5.5.4",
-    "@vscode/vsce": "^2.24.0",
+    "@vscode/vsce": "^4.1.1",
     "@vscode/test-electron": "^2.3.9",
     "mocha": "^10.3.0",
     "glob": "^8.1.0"
