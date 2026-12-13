@@ -93,7 +93,7 @@
     "@vscode/vsce": "^2.24.0",
     "@vscode/test-electron": "^2.3.9",
     "mocha": "^10.3.0",
-    "glob": "^8.1.0"
+    "glob": "^14.0.6"
   },
   "repository": {
     "type": "git",
